@@ -12,6 +12,19 @@ tape('instanceLocation', (t) => {
           propertyNames: { minLength: 2 },
         },
       },
+      nestedArr: {
+        items: {
+          properties: {
+            arr: {
+              items: {
+                properties: {
+                  value: { type: 'number' }
+                }
+              }
+            }
+          }
+        },
+      },
     },
   }
   const validate = validator(schema, { includeErrors: true })
@@ -57,6 +70,16 @@ tape('instanceLocation', (t) => {
     '#/properties/arr/items/propertyNames/minLength',
     '#/arr/1/x',
     'invalid name for #1'
+  )
+  checkError(
+    {
+      nestedArr: [{
+        arr: [{ value: '123' }]
+      }]
+    },
+    '#/properties/nestedArr/items/properties/arr/items/properties/value/type',
+    '#/nestedArr/0/arr/0/value',
+    'invalid path for instanceLocation'
   )
 
   t.end()

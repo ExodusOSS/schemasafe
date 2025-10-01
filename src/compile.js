@@ -159,9 +159,16 @@ const compileSchema = (schema, root, opts, scope, basePathRoot = '') => {
       if (keyname) {
         if (!number) scope.pointerPart = functions.pointerPart
         const value = number ? keyname : format('pointerPart(%s)', keyname)
-        const str = `${stringJoined()}/`
+        const joined = stringJoined()
+        let str = '';
+        if (joined === '#') str = `${joined}/`;
+        else if (joined === '') str = '/';
+        else if (res) str = `/${joined}/`;
+        else str = `${joined}/`;
         res = res ? format('%s+%j+%s', res, str, value) : format('%j+%s', str, value)
-      } else if (keyval) stringParts.push(keyval)
+      } else if (keyval) {
+        stringParts.push(keyval)
+      }
     }
     return stringParts.length > 0 ? format('%s+%j', res, `/${stringJoined()}`) : res
   }
