@@ -218,10 +218,12 @@ const compileSchema = (schema, root, opts, scope, basePathRoot = '') => {
         // we can include absoluteKeywordLocation later, perhaps
         scope.errorMerge = functions.errorMerge
         const args = [source, schemaP, dataP]
+        // `errors` is validate.errors at the top and a local list inside oneOf.
+        // A failed $ref has to use that list, or the error stays after another branch matches.
         if (allErrors) {
-          fun.write('if (validate.errors === null) validate.errors = []')
-          fun.write('validate.errors.push(...%s.map(e => errorMerge(e, %j, %s)))', ...args)
-        } else fun.write('validate.errors = [errorMerge(%s[0], %j, %s)]', ...args)
+          fun.write('if (%s === null) %s = []', errors, errors)
+          fun.write('%s.push(...%s.map(e => errorMerge(e, %j, %s)))', errors, ...args)
+        } else fun.write('%s = [errorMerge(%s[0], %j, %s)]', errors, ...args)
       } else if (includeErrors === true && errors) {
         const errorJS = format('{ keywordLocation: %j, instanceLocation: %s }', schemaP, dataP)
         if (allErrors) {
